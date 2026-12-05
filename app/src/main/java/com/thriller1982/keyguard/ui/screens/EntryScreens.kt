@@ -192,40 +192,6 @@ fun EntryDetailScreen(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                OutlinedButton(
-                    onClick = {
-                        onCopy(
-                            I18n.t("entry_user"),
-                            entry.username,
-                            false,
-                            I18n.t("copy_username_success"),
-                        )
-                    },
-                    enabled = entry.username.isNotEmpty(),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(I18n.t("copy_user_btn"))
-                }
-                Button(
-                    onClick = {
-                        onCopy(
-                            I18n.t("entry_pass"),
-                            entry.password,
-                            true,
-                            I18n.t("copy_password_success"),
-                        )
-                    },
-                    enabled = entry.password.isNotEmpty(),
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(I18n.t("copy_pass_btn"))
-                }
-            }
-
             DetailFieldCard(
                 label = I18n.t("entry_category"),
                 value = categoryDisplayName(entry.category),
