@@ -1,7 +1,5 @@
 package com.thriller1982.keyguard.core.storage
 
-import android.content.ContentResolver
-import android.net.Uri
 import com.thriller1982.keyguard.core.crypto.Argon2Deriver
 import com.thriller1982.keyguard.core.crypto.Argon2Params
 import com.thriller1982.keyguard.core.crypto.CryptoUtils
@@ -25,7 +23,6 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
-import java.io.FileOutputStream
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
@@ -232,61 +229,6 @@ object VaultStorage {
             }
         }
         return out to changed
-    }
-
-    fun readBytesFromUri(contentResolver: ContentResolver, uri: Uri): ByteArray {
-        return try {
-            contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: throw VaultException(VaultErrorReason.MISSING_FILE, "Cannot open input stream")
-        } catch (e: VaultException) {
-            throw e
-        } catch (e: java.io.FileNotFoundException) {
-            throw VaultException(VaultErrorReason.MISSING_FILE, e.message ?: "File not found", e)
-        } catch (e: SecurityException) {
-            throw VaultException(VaultErrorReason.MISSING_FILE, e.message ?: "Permission denied", e)
-        } catch (e: Exception) {
-            throw VaultException(VaultErrorReason.READ_FAILED, e.message ?: "Read failed", e)
-        }
-    }
-
-    fun writeVerifiedBytesToUri(
-        contentResolver: ContentResolver,
-        uri: Uri,
-        verifiedBytes: ByteArray,
-    ) {
-        try {
-            val pfd = try {
-                contentResolver.openFileDescriptor(uri, "wt")
-            } catch (_: Exception) {
-                null
-            }
-            if (pfd != null) {
-                pfd.use { descriptor ->
-                    FileOutputStream(descriptor.fileDescriptor).use { fos ->
-                        fos.channel.truncate(0)
-                        fos.write(verifiedBytes)
-                        fos.flush()
-                        runCatching { descriptor.fileDescriptor.sync() }
-                    }
-                }
-                return
-            }
-
-            val stream = try {
-                contentResolver.openOutputStream(uri, "wt")
-            } catch (_: Exception) {
-                contentResolver.openOutputStream(uri, "w")
-            } ?: throw VaultException(VaultErrorReason.WRITE_FAILED, "Cannot open output stream")
-
-            stream.use { out ->
-                out.write(verifiedBytes)
-                out.flush()
-            }
-        } catch (e: VaultException) {
-            throw e
-        } catch (e: Exception) {
-            throw VaultException(VaultErrorReason.WRITE_FAILED, e.message ?: "Write failed", e)
-        }
     }
 
     private fun parseContainerJson(bytes: ByteArray): JsonObject {
